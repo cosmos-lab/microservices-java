@@ -1,0 +1,23 @@
+# Profile "local": zero-setup run with in-memory H2 (data is lost on restart). Also used by the tests.
+# NEVER use this profile outside a developer machine (known JWT secret, known admin password).
+spring:
+  datasource:
+    url: jdbc:h2:mem:userapi;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+
+app:
+  jwt:
+    secret: Ozhrao0W1tIxwTEiU6oZzFg35FKvLpaXSh9MvLLqCKF8sEsBpo/guU0deVjfqr6S
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.example.userapi: DEBUG

@@ -1,0 +1,23 @@
+# Profile "dev": PostgreSQL from docker-compose + seeded admin + Swagger UI.
+# NEVER use this profile outside a developer machine (known JWT secret, known admin password).
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/userapi}
+    username: ${DB_USERNAME:userapi}
+    password: ${DB_PASSWORD:userapi}
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:URbDxWOEXKMdSGJubrSAYcnHawhZ5SYc7pp6vaODuSj+Ur25xgBqkcpePj/7Qevv}
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+logging:
+  level:
+    com.example.userapi: DEBUG

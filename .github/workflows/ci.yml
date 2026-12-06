@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history helps Sonar blame/new-code detection
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Format check
+        run: mvn -B spotless:check
+
+      - name: Build, test, static analysis
+        run: mvn -B verify -Pquality
+
+      # Enable once SONAR_TOKEN and SONAR_HOST_URL (or SonarCloud organization) are configured as repo secrets.
+      - name: SonarQube analysis
+        if: ${{ env.SONAR_TOKEN != '' }}
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: mvn -B sonar:sonar -Dsonar.token=$SONAR_TOKEN -Dsonar.host.url=${{ secrets.SONAR_HOST_URL }} -Dsonar.qualitygate.wait=true
+
+      - name: Dependency vulnerability scan
+        if: ${{ env.NVD_API_KEY != '' }}
+        env:
+          NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
+        run: mvn -B verify -Psecurity -DskipTests

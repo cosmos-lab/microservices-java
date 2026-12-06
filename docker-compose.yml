@@ -1,0 +1,35 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: userapi
+      POSTGRES_USER: userapi
+      POSTGRES_PASSWORD: userapi
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U userapi -d userapi"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # Optional local SonarQube Community Build:  docker compose --profile quality up -d sonarqube
+  # UI: http://localhost:9000 (admin/admin, you must change the password on first login).
+  # On Linux you may need: sudo sysctl -w vm.max_map_count=524288
+  sonarqube:
+    image: sonarqube:community
+    profiles: ["quality"]
+    ports:
+      - "9000:9000"
+    environment:
+      SONAR_ES_BOOTSTRAP_CHECKS_DISABLE: "true"
+    volumes:
+      - sonar_data:/opt/sonarqube/data
+      - sonar_extensions:/opt/sonarqube/extensions
+
+volumes:
+  pgdata:
+  sonar_data:
+  sonar_extensions:
